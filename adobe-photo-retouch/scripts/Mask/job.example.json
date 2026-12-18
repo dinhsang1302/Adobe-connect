@@ -1,0 +1,12 @@
+{
+  "base": "base.jpg",
+  "layers": [
+    {
+      "name": "Cổ áo",
+      "patch": "collar.png",
+      "mask": "mask.png",
+      "left": 120,
+      "top": 250
+    }
+  ]
+}

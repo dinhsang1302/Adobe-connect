@@ -1,0 +1,23 @@
+---
+name: adobe-photo-retouch
+description: Chỉnh ảnh cục bộ trên Windows bằng Photoshop, Camera Raw và Lightroom Classic. Dùng khi cần chỉnh RAW/ARW hàng loạt, ghép chi tiết ImageGen bằng mask, retouch tóc, da, cổ áo, sửa viền, xuất JPG hoặc PSD nhiều lớp, hay kiểm tra kết nối Adobe và khả năng chạy nền.
+---
+
+# Adobe Photo Retouch
+
+Dùng công cụ tại đường dẫn tuyệt đối của skill. Trong các ví dụ, đặt `$cli` bằng đường dẫn đầy đủ đến [scripts/adobe.cjs](scripts/adobe.cjs). Giữ thư mục làm việc tại dự án ảnh, không ghi đầu vào, log hay kết quả vào thư mục skill.
+
+## Kết nối khi cần
+
+Khi bắt đầu công việc trên một máy, chạy `node $cli probe`. Nếu Node không có trong PATH, thử `$HOME\.cache\codex-runtimes\codex-primary-runtime\dependencies\node\bin\node.exe`. Bộ chạy tự tìm PowerShell 7, sharp của Codex, Photoshop đã đăng ký COM, Camera Raw, dnglab và plugin Lightroom. Kiểm tra riêng công cụ xem ảnh và ImageGen đang có trong phiên.
+
+- Để kiểm tra thực sự, dùng `node $cli test` khi Photoshop đang tắt. Script tạo ảnh kiểm tra, tự mở phiên nền, chỉnh sáng trên layer, xuất JPG, mở lại PSD rồi đóng phiên. Dùng `node $cli test "đường-dẫn-ảnh.ARW"` để thử thêm Camera Raw. Phân biệt kết quả probe, xuất ảnh, xác minh XMP và trạng thái plugin.
+- Xử lý RAW hoặc kiểm tra PSD bằng Photoshop theo [quy trình nền](references/photoshop.md). Dùng bản sao và phiên riêng. Nếu Photoshop cá nhân đang mở, giữ nguyên phiên đó. Tiếp tục công việc cục bộ phù hợp trên JPG, PNG hoặc mask.
+- Khi sửa vùng cụ thể, xem ảnh ở độ phân giải gốc. Dùng ImageGen cho chi tiết cần dựng lại rồi căn và ghép theo [retouch và mask](references/retouch.md). Không cần khởi động Adobe chỉ để ghép ảnh cục bộ. Dùng công cụ AI được phép trong phiên. Nếu thiếu công cụ, nêu rõ phần chưa thực hiện được.
+- Chỉ dùng [Lightroom Classic](references/lightroom.md) khi cần làm việc với catalog. Nếu người dùng muốn xử lý RAW khi Lightroom đã thoát, dùng Camera Raw. Khi cần plugin mới, xác nhận quyền cài nếu người dùng chưa cho phép.
+
+## Giao ảnh
+
+Dùng đúng bản mới nhất tại đường dẫn được giao. Nếu ảnh đã được chia thư mục, xác định tên tệp trong phạm vi bộ ảnh và kiểm tra trùng tên. Giữ nguyên ảnh gốc. Với yêu cầu ghi đè, sao lưu, so mã băm nguồn trước khi ghi và mở lại sau khi ghi. Xác định riêng JPG, PSD và các bản xem trước cần cập nhật.
+
+Đối chiếu ảnh tổng thể, vùng sửa ở 100–200%, kích thước, màu, logo, nét mặt và phần được yêu cầu giữ nguyên. Với ảnh nhóm, kiểm tra từng người. Chỉ báo hoàn tất những bước đã kiểm tra, kèm liên kết thư mục hoặc tệp theo yêu cầu.
