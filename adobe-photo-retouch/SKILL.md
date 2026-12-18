@@ -1,6 +1,6 @@
 ---
 name: adobe-photo-retouch
-description: Cài, cập nhật và kiểm tra Adobe connect trên Windows khi người dùng gửi link dinhsang1302/Adobe-connect kèm “cài cái này”, “cài repo này” hoặc “cài skill này”. Chỉnh RAW/ARW hàng loạt bằng Photoshop, Camera Raw, Lightroom Classic, ghép chi tiết ImageGen bằng mask, retouch tóc, da, cổ áo, sửa viền, xuất JPG hoặc PSD nhiều lớp và kiểm tra chạy nền.
+description: Cài, cập nhật và kiểm tra Adobe connect trên Windows khi người dùng gửi link dinhsang1302/Adobe-connect kèm “cài cái này”, “cài repo này” hoặc “cài skill này”. Tự chọn model cho subagent lọc ảnh, chỉnh RAW/ARW hàng loạt bằng Photoshop, Camera Raw, Lightroom Classic, ghép chi tiết ImageGen bằng mask, retouch tóc, da, cổ áo, sửa viền, xuất JPG hoặc PSD nhiều lớp và kiểm tra chạy nền.
 ---
 
 # Adobe Photo Retouch
@@ -10,6 +10,14 @@ description: Cài, cập nhật và kiểm tra Adobe connect trên Windows khi n
 Khi người dùng gửi [repo Adobe connect](https://github.com/dinhsang1302/Adobe-connect) kèm “cài cái này” hoặc yêu cầu tương đương, làm theo [quy trình cài đặt](references/install.md) rồi kiểm tra kết quả. Nếu vừa cài qua trình cài skill của Codex, hoàn tất bước kiểm tra tự động từ bản đã cài. Không lặp lại quy trình cài đặt trong các lượt chỉnh ảnh thông thường.
 
 Dùng công cụ tại đường dẫn tuyệt đối của skill. Trong các ví dụ, đặt `$cli` bằng đường dẫn đầy đủ đến [scripts/adobe.cjs](scripts/adobe.cjs). Giữ thư mục làm việc tại dự án ảnh, không ghi đầu vào, log hay kết quả vào thư mục skill.
+
+## Phân công khi xử lý ảnh
+
+Giữ phiên chính và model người dùng đang chọn làm điều phối. Phiên chính hiểu yêu cầu, giao việc, kiểm tra và trả kết quả. Không đổi model chính, tốc độ, cấu hình Codex hay tạo phiên CLI khác. Nếu đang là subagent, chỉ thực hiện phần được giao, không tạo agent con.
+
+Với lô ảnh, retouch cần nhiều bước hoặc sửa quy trình Adobe, **hãy tự gọi subagent** cho phần thực thi tách được theo [cách chọn model và giao việc](references/delegation.md). Dùng `list_agent_models`, chạy `node $cli route` với các bước và model khả dụng, rồi dùng `spawn_agent` cho việc đã sẵn sàng. Đặt rõ `model`, `reasoning_effort` và `fork_turns="none"` khi công cụ hỗ trợ. Lệnh `route` chỉ lập kế hoạch. Kiểm tra kết quả gọi thực tế.
+
+Tự làm trực tiếp khi chỉ cài đặt, dò kết nối, trả lời câu hỏi, chạy một lệnh đơn giản, khi người dùng yêu cầu làm một mình hoặc khi phiên thiếu công cụ phân công. Tôn trọng lựa chọn model cụ thể của người dùng. Không tự gọi dịch vụ tính phí hay tạo ảnh thử để kiểm tra model.
 
 ## Kết nối khi cần
 

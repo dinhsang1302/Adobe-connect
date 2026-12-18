@@ -7,7 +7,8 @@ const target=path.join(home,'skills',name)
 const hash=f=>crypto.createHash('sha256').update(fs.readFileSync(f)).digest('hex')
 const previousReleases=new Map([
  ['831594ddc0eb568f24cc5040b1f939907720f6b2ea831f81de1810a164053850','1.0.0'],
- ['a89184815973ef47c5232413a33e1097ced8a06bf23ebedda03f20aa517a1a40','1.1.0']
+ ['a89184815973ef47c5232413a33e1097ced8a06bf23ebedda03f20aa517a1a40','1.1.0'],
+ ['e3a0afa97213bf40300f150112a6d8c7fce98d179ec75a953e5da8f5df1d25fa','1.2.0']
 ])
 function members(dir){
  const info=JSON.parse(fs.readFileSync(path.join(dir,'manifest.json'),'utf8'))

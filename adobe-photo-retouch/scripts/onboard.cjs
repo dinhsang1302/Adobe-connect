@@ -57,6 +57,12 @@ async function run(){
     imageGen:'Check the active Codex tool list. No generation requested.',errors:[]
   }
   function issue(name,e){report.errors.push(name+' - '+e.message)}
+  try{
+    const routing=JSON.parse(node(cli,['route','review','retouch','--models','gpt-6.1-terra,gpt-6.2-sol']))
+    assert.equal(routing.coordinator,'current')
+    assert.deepEqual(routing.plan.map(step=>step.model),['gpt-6.1-terra','gpt-6.2-sol'])
+    report.routing='local rules verified with sample models, no agents started'
+  }catch(e){report.routing='failed';issue('route',e)}
   if(state.probeError)issue('probe',new Error(state.probeError))
   if(state.sharp){
     try{report.composite=await sample(dir)}

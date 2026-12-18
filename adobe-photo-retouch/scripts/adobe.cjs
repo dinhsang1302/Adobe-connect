@@ -114,6 +114,7 @@ async function photoJob(action,args){
  console.log('Verified output '+dest)
 }
 async function main([action='probe',...args]){
+ if(action==='route')return console.log(JSON.stringify(require('./route.cjs')(args),null,2))
  if(action==='probe')return console.log(JSON.stringify(probe(),null,2))
  if(['test','render','audit'].includes(action))return photoJob(action,args)
  if(action==='compose')return require('./Mask/compose.cjs')(...args)
@@ -129,6 +130,6 @@ async function main([action='probe',...args]){
   console.log(node(check?path.join(lrDir,'checks','connection.cjs'):cli,check?[]:args,env))
   return
  }
- throw Error('Choose probe, test, render, audit, crop, compose, setup-lightroom or lr.')
+ throw Error('Choose route, probe, test, render, audit, crop, compose, setup-lightroom or lr.')
 }
 main(process.argv.slice(2)).catch(e=>{console.error(e.message);process.exitCode=1})

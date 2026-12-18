@@ -1,4 +1,4 @@
 interface:
   display_name: "Adobe Photo Retouch"
-  short_description: "Chỉnh ảnh nền với Camera Raw, Photoshop và AI"
-  default_prompt: "Dùng $adobe-photo-retouch để kiểm tra kết nối và chỉnh ảnh trong thư mục anh chỉ định, giữ nguyên ảnh gốc."
+  short_description: "Chỉnh ảnh Adobe và chọn model cho từng đầu việc"
+  default_prompt: "Dùng $adobe-photo-retouch để chỉnh bộ ảnh trong thư mục anh chỉ định, giữ nguyên bản gốc và tự phân công subagent theo từng bước."

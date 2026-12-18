@@ -8,11 +8,27 @@ Sao chép nguyên dòng dưới đây vào Codex trên máy Windows mới.
 Cài cái này https://github.com/dinhsang1302/Adobe-connect
 ```
 
-Máy cần có quyền đọc repo riêng tư này. Codex sẽ tìm skill `adobe-photo-retouch`, cài vào tài khoản hiện tại và kiểm tra bằng ảnh mẫu tự tạo. Có thể dùng “cài repo này” hoặc “cài skill này” cùng link. Nếu máy yêu cầu đăng nhập hoặc cấp quyền, thực hiện bước đó trên máy.
+Codex sẽ lấy phiên bản trên nhánh mặc định, cài skill `adobe-photo-retouch` vào tài khoản hiện tại và kiểm tra bằng ảnh mẫu tự tạo. Có thể dùng “cài repo này” hoặc “cài skill này” cùng link. Nếu máy yêu cầu đăng nhập hoặc cấp quyền, thực hiện bước đó trên máy.
 
 **Dành cho Codex khi nhận yêu cầu cài repo này** — Đọc [AGENTS.md](AGENTS.md) và [quy trình cài](adobe-photo-retouch/references/install.md). Tự lấy mã từ repo, chạy `.\Cai-skill.cmd --auto` trên Windows nếu được phép, kiểm tra báo cáo và xử lý các bước còn thiếu. Nếu dùng `skill-installer`, chọn `--repo dinhsang1302/Adobe-connect --ref codex/adobe-connect --path adobe-photo-retouch`, rồi thực hiện bước kiểm tra trong thư mục đã cài. Chỉ dùng một đường cài cho mỗi lượt.
 
 Chế độ tự động cài thêm plugin cá nhân khi tìm thấy Lightroom Classic phù hợp và chưa có plugin. Photoshop chạy thử trên desktop riêng khi không có phiên đang mở. Tác vụ kiểm tra dùng ảnh tổng hợp, giữ nguyên catalog và không gọi AI. Dùng `--offline` nếu chỉ cần cài skill và thử ghép cục bộ.
+
+## Chọn model một lần, giao việc theo từng bước
+
+Model anh chọn trong Codex nhận yêu cầu, điều phối và kiểm tra kết quả. Anh chọn Astra thì Astra điều phối. Anh chọn Sol 6.2 thì Sol 6.2 điều phối. Với bộ ảnh hoặc việc nhiều bước, skill yêu cầu Codex tự gọi [subagent](https://learn.chatgpt.com/docs/agent-configuration/subagents) theo công việc.
+
+| Công việc | Model ưu tiên cho subagent |
+| --- | --- |
+| Lọc ảnh, rà lỗi, chỉnh RAW, xuất ảnh hàng loạt | Terra 6.1 Medium |
+| Retouch tóc, da, cổ áo, ghép bằng mask | Sol 6.2 High |
+| Sửa script và kết nối Adobe | Sol 6.2 Medium |
+
+Ví dụ, sau khi chọn Sol 6.2, anh có thể gửi
+
+> $adobe-photo-retouch Lọc bộ RAW này, chỉnh màu theo ảnh mẫu rồi sửa tóc cho các ảnh chân dung đã chọn. Kiểm tra viền ở 100%. Xuất sang thư mục mới.
+
+Codex gom việc cho cùng một subagent khi phù hợp. Mỗi subagent dùng thêm token. Anh có thể nói “ưu tiên tiết kiệm” để giới hạn subagent ở Medium hoặc “chỉ dùng phiên chính”. Skill chỉ gọi thêm Astra khi anh cho phép, chẳng hạn “cho phép dùng thêm Astra khi Sol gặp lỗi khó”. Nếu máy thiếu model hoặc tính năng phân công, skill chọn phương án dự phòng trong [hướng dẫn phân công](adobe-photo-retouch/references/delegation.md). Cài đặt và kiểm tra kết nối đơn giản không cần gọi subagent.
 
 ## Anh vẫn có thể làm việc trong Photoshop
 
@@ -63,7 +79,7 @@ Trong PowerShell tại thư mục vừa giải nén, nếu đã có Node trên P
 node .\adobe-photo-retouch\scripts\install.cjs --auto
 ```
 
-Bộ cài kiểm tra SHA-256 của các tệp trong manifest rồi đặt skill ở `%CODEX_HOME%\skills\adobe-photo-retouch` hoặc `%USERPROFILE%\.codex\skills\adobe-photo-retouch`. Chạy lại cùng bản sẽ xác minh các tệp. Chế độ `--auto` và `--offline` sao lưu bản 1.0.0 hoặc 1.1.0 nguyên vẹn trước khi nâng cấp. Nếu phát hiện tệp đã sửa, bộ cài dừng và giữ bản trên máy. Không cần quyền quản trị cho thư mục cá nhân.
+Bộ cài kiểm tra SHA-256 của các tệp trong manifest rồi đặt skill ở `%CODEX_HOME%\skills\adobe-photo-retouch` hoặc `%USERPROFILE%\.codex\skills\adobe-photo-retouch`. Chạy lại cùng bản sẽ xác minh các tệp. Chế độ `--auto` và `--offline` sao lưu bản 1.0.0, 1.1.0 hoặc 1.2.0 nguyên vẹn trước khi nâng cấp. Nếu phát hiện tệp đã sửa, bộ cài dừng và giữ bản trên máy. Không cần quyền quản trị cho thư mục cá nhân.
 
 Gói chỉ chứa mã và tài liệu hướng dẫn. Từng máy dùng tài khoản, giấy phép và công cụ của máy đó. Kiểm tra kết quả `probe` trước khi làm việc. Muốn xác nhận từng tính năng, chạy thử với bản sao và kiểm tra ảnh xuất.
 
