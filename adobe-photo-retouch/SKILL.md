@@ -1,6 +1,6 @@
 ---
 name: adobe-photo-retouch
-description: Cài, cập nhật và kiểm tra Adobe connect trên Windows khi người dùng gửi link dinhsang1302/Adobe-connect kèm “cài cái này”, “cài repo này” hoặc “cài skill này”. Tự chọn model cho subagent lọc ảnh, chỉnh RAW/ARW hàng loạt bằng Photoshop, Camera Raw, Lightroom Classic, ghép chi tiết ImageGen bằng mask, retouch tóc, da, cổ áo, sửa viền, xuất JPG hoặc PSD nhiều lớp và kiểm tra chạy nền.
+description: Chỉnh hình, sửa ảnh có sẵn, retouch và lọc ảnh trên Windows, từ một tấm đến cả bộ. Tự phân công subagent chỉnh màu RAW/ARW, JPG, làm da, tóc, cổ áo, xóa vật thừa, sửa viền, ghép mask và xuất PSD với Photoshop, Camera Raw, Lightroom Classic hoặc ImageGen. Cài, cập nhật và kiểm tra repo dinhsang1302/Adobe-connect khi nhận link kèm “cài cái này” hay yêu cầu tương đương.
 ---
 
 # Adobe Photo Retouch
@@ -15,9 +15,11 @@ Dùng công cụ tại đường dẫn tuyệt đối của skill. Trong các v�
 
 Giữ phiên chính và model người dùng đang chọn làm điều phối. Phiên chính hiểu yêu cầu, giao việc, kiểm tra và trả kết quả. Không đổi model chính, tốc độ, cấu hình Codex hay tạo phiên CLI khác. Nếu đang là subagent, chỉ thực hiện phần được giao, không tạo agent con.
 
-Với lô ảnh, retouch cần nhiều bước hoặc sửa quy trình Adobe, **hãy tự gọi subagent** cho phần thực thi tách được theo [cách chọn model và giao việc](references/delegation.md). Dùng `list_agent_models`, chạy `node $cli route` với các bước và model khả dụng, rồi dùng `spawn_agent` cho việc đã sẵn sàng. Đặt rõ `model`, `reasoning_effort` và `fork_turns="none"` khi công cụ hỗ trợ. Lệnh `route` chỉ lập kế hoạch. Kiểm tra kết quả gọi thực tế.
+Khi nhận việc chỉnh ảnh, kể cả một tấm trong chat mới, **hãy tự gọi subagent** theo [cách chọn model và giao việc](references/delegation.md). Không cần người dùng nhắc tên skill hoặc lặp yêu cầu phân công. Một ảnh chỉ cần một người thực hiện phù hợp. Nếu ảnh đính kèm hay công cụ chỉnh chỉ có ở phiên chính, giao phần kiểm tra độc lập khi có tệp để xem. Áp dụng quy trình này cả khi sửa tự động hóa Adobe.
 
-Tự làm trực tiếp khi chỉ cài đặt, dò kết nối, trả lời câu hỏi, chạy một lệnh đơn giản, khi người dùng yêu cầu làm một mình hoặc khi phiên thiếu công cụ phân công. Tôn trọng lựa chọn model cụ thể của người dùng. Không tự gọi dịch vụ tính phí hay tạo ảnh thử để kiểm tra model.
+Dùng `list_agent_models`, chạy `node $cli route` với các bước và model khả dụng, rồi dùng `spawn_agent` cho việc đã sẵn sàng. Đặt rõ `model`, `reasoning_effort` và `fork_turns="none"` khi công cụ hỗ trợ. Lệnh `route` chỉ lập kế hoạch. Kiểm tra kết quả gọi thực tế.
+
+Tự làm trực tiếp khi chỉ cài đặt, dò kết nối, trả lời câu hỏi, khi người dùng yêu cầu làm một mình hoặc khi phiên thiếu công cụ phân công phù hợp. Tôn trọng lựa chọn model cụ thể của người dùng. Không tự gọi dịch vụ tính phí hay tạo ảnh thử để kiểm tra model.
 
 ## Kết nối khi cần
 

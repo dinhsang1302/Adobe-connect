@@ -18,7 +18,13 @@ if (!(Test-Path -LiteralPath $node)) { $node = (Get-Command node.exe -ErrorActio
 & $node .\scripts\install.cjs --auto
 ```
 
-Thư mục đích là `$env:CODEX_HOME\skills\adobe-photo-retouch` nếu đã đặt CODEX_HOME, mặc định là `$HOME\.codex\skills\adobe-photo-retouch`. Chạy lại cùng bản sẽ xác minh. Bản 1.0.0, 1.1.0 hoặc 1.2.0 chưa sửa được chuyển sang thư mục sao lưu riêng trước khi cập nhật. Nếu gặp khác biệt, kiểm tra và giữ các thay đổi cục bộ.
+Thư mục đích là `$env:CODEX_HOME\skills\adobe-photo-retouch` nếu đã đặt CODEX_HOME, mặc định là `$HOME\.codex\skills\adobe-photo-retouch`. Chạy lại cùng bản sẽ xác minh. Bản 1.0.0, 1.1.0, 1.2.0 hoặc 1.3.0 chưa sửa được chuyển sang thư mục sao lưu riêng trước khi cập nhật. Nếu gặp khác biệt, kiểm tra và giữ các thay đổi cục bộ.
+
+## Tự nhận yêu cầu ở chat mới
+
+Khi cài, nêu rõ cả `--auto` và `--offline` đều thêm [quy tắc chỉnh ảnh](photo-requests.md) vào hướng dẫn chung của Codex để dùng cho các dự án. Khi chỉ được phép chép skill hoặc người dùng không muốn sửa hướng dẫn chung, thêm `--skip-chat-rules` vào lệnh Node ở trên. Chỉ chép thư mục skill sẽ không thêm quy tắc.
+
+Xem dòng `Adobe connect chat rules`. Trạng thái `added` là đã thêm, `present` là đã có. Tệp đích là `AGENTS.override.md` nếu có nội dung, còn lại là `AGENTS.md` trong Codex home. Giữ các hướng dẫn đã có, kể cả khi khối có chỉnh sửa riêng hoặc báo `opted-out`. Nếu cần tắt, thay đúng đoạn từ `<!-- adobe-connect:begin -->` đến `<!-- adobe-connect:end -->` bằng `<!-- adobe-connect:off -->`. Tôn trọng lựa chọn đó khi nâng cấp.
 
 ## Đọc kết quả
 

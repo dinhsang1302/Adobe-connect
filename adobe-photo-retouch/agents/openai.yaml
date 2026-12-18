@@ -1,4 +1,7 @@
 interface:
   display_name: "Adobe Photo Retouch"
   short_description: "Chỉnh ảnh Adobe và chọn model cho từng đầu việc"
-  default_prompt: "Dùng $adobe-photo-retouch để chỉnh bộ ảnh trong thư mục anh chỉ định, giữ nguyên bản gốc và tự phân công subagent theo từng bước."
+  default_prompt: "Dùng $adobe-photo-retouch để chỉnh ảnh, giữ nguyên bản gốc và tự phân công subagent theo từng bước."
+
+policy:
+  allow_implicit_invocation: true

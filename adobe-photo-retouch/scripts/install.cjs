@@ -8,7 +8,8 @@ const hash=f=>crypto.createHash('sha256').update(fs.readFileSync(f)).digest('hex
 const previousReleases=new Map([
  ['831594ddc0eb568f24cc5040b1f939907720f6b2ea831f81de1810a164053850','1.0.0'],
  ['a89184815973ef47c5232413a33e1097ced8a06bf23ebedda03f20aa517a1a40','1.1.0'],
- ['e3a0afa97213bf40300f150112a6d8c7fce98d179ec75a953e5da8f5df1d25fa','1.2.0']
+ ['e3a0afa97213bf40300f150112a6d8c7fce98d179ec75a953e5da8f5df1d25fa','1.2.0'],
+ ['16f0bd4849ed3d8aa8ff24191b1990a370f43339151cea65158fd396c27b218d','1.3.0']
 ])
 function members(dir){
  const info=JSON.parse(fs.readFileSync(path.join(dir,'manifest.json'),'utf8'))
@@ -71,8 +72,11 @@ function upgrade(names,previousRelease){
 function install(){
  if(process.platform!=='win32'||Number(process.versions.node.split('.')[0])<18)throw Error('Requires Windows and Node 18+')
  if(!path.isAbsolute(home))throw Error('Use an absolute CODEX_HOME')
- const args=process.argv.slice(2),mode=args[0]||''
- if(args.length>1||!['','--with-lightroom','--offline','--auto'].includes(mode))throw Error('Expected --auto, --offline or --with-lightroom')
+ const args=process.argv.slice(2)
+ const skipRules=args.includes('--skip-chat-rules')
+ if(skipRules)args.splice(args.indexOf('--skip-chat-rules'),1)
+ const mode=args[0]||''
+ if(args.length>1||!['','--with-lightroom','--offline','--auto'].includes(mode))throw Error('Expected --auto, --offline or --with-lightroom, optionally --skip-chat-rules')
  const unattended=mode==='--auto'||mode==='--offline'
  const names=members(src)
  const manifest=path.join(target,'manifest.json')
@@ -99,6 +103,14 @@ function install(){
    console.log('Installed and verified '+names.length+' skill files.')
  }
  console.log(target)
+ if(skipRules)console.log('Chat rules skipped by request.')
+ else try{
+   const rules=require('./chat-rules.cjs')(home)
+   console.log('Adobe connect chat rules: '+JSON.stringify(rules))
+ }catch(e){
+   console.error('Skill installed. Could not verify Codex chat rules. '+e.message)
+   process.exitCode=1
+ }
  if(unattended){
    const p=cp.spawnSync(process.execPath,[path.join(target,'scripts','onboard.cjs'),mode],{windowsHide:true,stdio:'inherit'})
    if(p.error)throw p.error
@@ -108,6 +120,6 @@ function install(){
  const run=(action)=>{const p=cp.spawnSync(process.execPath,[path.join(target,'scripts','adobe.cjs'),action],{windowsHide:true,stdio:'inherit'});if(p.error||p.status!==0)throw Error(action+' failed. The skill files are installed.')}
  if(mode==='--with-lightroom')run('setup-lightroom')
  run('probe')
- console.log('Open a new Codex session and use $adobe-photo-retouch. If it is missing, restart Codex.')
+ console.log('Open a new Codex session to edit photos. If the skill is missing, restart Codex.')
 }
 try{install()}catch(e){console.error(e.message);process.exitCode=1}

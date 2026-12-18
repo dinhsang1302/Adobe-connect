@@ -32,7 +32,7 @@ if errorlevel 2 (
   if errorlevel 1 goto error
 )
 :done
-echo Xong. Mo phien Codex moi, go $adobe-photo-retouch va gui anh can chinh.
+echo Xong. Mo phien Codex moi va gui anh can chinh.
 pause
 exit /b 0
 :error

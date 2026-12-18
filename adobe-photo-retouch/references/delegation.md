@@ -13,8 +13,8 @@ node $cli route review raw retouch review --models 'gpt-6.1-terra,gpt-6.2-sol'
 | Bước | Công việc | Ưu tiên |
 | --- | --- | --- |
 | `review` | Lọc ảnh, xem độ nét, ánh sáng, lỗi tóc, viền, logo, so sánh trước và sau | Terra 6.1 Medium |
-| `raw` | Chỉnh màu, XMP, xử lý RAW, xuất cả lô theo công thức | Terra 6.1 Medium |
-| `retouch` | Retouch da, sửa tóc, cổ áo, tính tọa độ, tạo mask, ghép và kiểm tra chi tiết | Sol 6.2 High |
+| `raw` | Cắt, xoay, chỉnh sáng hoặc màu một ảnh JPG hay RAW, XMP, xuất cả lô theo công thức | Terra 6.1 Medium |
+| `retouch` | Retouch da, sửa tóc, cổ áo, xóa vật thừa, tính tọa độ, tạo mask, ghép và kiểm tra chi tiết | Sol 6.2 High |
 | `script` | Sửa script, xử lý lỗi kết nối và tự động hóa Adobe | Sol 6.2 Medium |
 | `rescue` | Một lỗi khó vẫn còn sau khi Sol đã thử các cách khắc phục khác nhau | Astra 6.3 High khi được phép |
 
