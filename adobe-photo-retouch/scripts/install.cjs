@@ -5,7 +5,10 @@ const src=path.resolve(__dirname,'..')
 const home=process.env.CODEX_HOME||path.join(os.homedir(),'.codex')
 const target=path.join(home,'skills',name)
 const hash=f=>crypto.createHash('sha256').update(fs.readFileSync(f)).digest('hex')
-const previousRelease='831594ddc0eb568f24cc5040b1f939907720f6b2ea831f81de1810a164053850'
+const previousReleases=new Map([
+ ['831594ddc0eb568f24cc5040b1f939907720f6b2ea831f81de1810a164053850','1.0.0'],
+ ['a89184815973ef47c5232413a33e1097ced8a06bf23ebedda03f20aa517a1a40','1.1.0']
+])
 function members(dir){
  const info=JSON.parse(fs.readFileSync(path.join(dir,'manifest.json'),'utf8'))
  if(info.name!==name||!info.files['SKILL.md']||!info.files['scripts/adobe.cjs']||!info.files['agents/openai.yaml'])throw Error('Unexpected manifest')
@@ -34,8 +37,9 @@ function checkDirectory(dir,parent){
    throw Error('Unexpected install location '+dir)
  }
 }
-function upgrade(names){
- // Update only an unmodified 1.0.0 distribution. Keep it outside skill discovery.
+function upgrade(names,previousRelease){
+ // Update only unmodified, known releases. Keep backups outside skill discovery.
+ const version=previousReleases.get(previousRelease)
  const old=members(target)
  function scan(dir){
    for(const entry of fs.readdirSync(dir,{withFileTypes:true})){
@@ -47,7 +51,7 @@ function upgrade(names){
  scan(target)
  const pending=fs.mkdtempSync(path.join(home,'adobe-pending-'))
  copyVerified(pending,names)
- const backupDir=fs.mkdtempSync(path.join(home,'adobe-backup-1.0.0-'))
+ const backupDir=fs.mkdtempSync(path.join(home,'adobe-backup-'+version+'-'))
  const saved=path.join(backupDir,name)
  checkDirectory(backupDir,home)
  checkDirectory(pending,home)
@@ -61,7 +65,7 @@ function upgrade(names){
    if(!fs.existsSync(target))fs.renameSync(saved,target)
    throw err
  }
- console.log('Upgraded verified 1.0.0. Backup: '+saved)
+ console.log('Upgraded verified '+version+'. Backup: '+saved)
 }
 function install(){
  if(process.platform!=='win32'||Number(process.versions.node.split('.')[0])<18)throw Error('Requires Windows and Node 18+')
@@ -77,7 +81,8 @@ function install(){
    checkDirectory(target,path.dirname(target))
    if(!fs.existsSync(manifest)||fs.lstatSync(manifest).isSymbolicLink())throw Error('Unknown skill installation. No files were replaced. '+target)
    if(hash(manifest)!==hash(path.join(src,'manifest.json'))){
-     if(unattended&&hash(manifest)===previousRelease)upgrade(names)
+     const current=hash(manifest)
+     if(unattended&&previousReleases.has(current))upgrade(names,current)
      else throw Error('Existing skill differs. No files were replaced. '+target)
    }
    members(target)

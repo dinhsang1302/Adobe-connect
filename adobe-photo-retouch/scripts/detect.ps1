@@ -16,6 +16,13 @@ elseif ($ps.Count -eq 1) {$exe=$ps[0]}
 if ($exe -and (!(Test-Path -LiteralPath $exe -PathType Leaf) -or [IO.Path]::GetFileName($exe) -ne 'Photoshop.exe')) {$exe=$null}
 $acr=Join-Path $env:CommonProgramFiles 'Adobe\Plug-Ins\CC\File Formats\Camera Raw.8bi'
 $lr=Join-Path $env:ProgramFiles 'Adobe\Adobe Lightroom Classic\Lightroom.exe'
+$ae=$null
+$candidates=Get-ChildItem -LiteralPath (Join-Path $env:ProgramFiles 'Adobe') -Filter 'Adobe After Effects *' -Directory -ErrorAction SilentlyContinue | Sort-Object Name -Descending
+foreach($folder in $candidates){
+    $console=Join-Path $folder.FullName 'Support Files\AfterFX.com'
+    $engine=Join-Path $folder.FullName 'Support Files\AfterFX.exe'
+    if((Test-Path -LiteralPath $console -PathType Leaf) -and (Test-Path -LiteralPath $engine -PathType Leaf)){$ae=$console;break}
+}
 function Read-AdobeVersion($file){
     if($file -and (Test-Path -LiteralPath $file -PathType Leaf)){return (Get-Item -LiteralPath $file).VersionInfo.FileVersion}
 }
@@ -33,6 +40,9 @@ $result=[ordered]@{
     cameraRaw=Read-AdobeVersion $acr
     lightroom=Read-AdobeVersion $lr
     lightroomRunning=Get-AdobeCount 'Lightroom'
+    afterEffectsConsole=$ae
+    afterEffects=if($ae){Read-AdobeVersion $engine}
+    afterEffectsRunning=Get-AdobeCount 'AfterFX'
 }
 [Console]::OutputEncoding=[System.Text.UTF8Encoding]::new($false)
 $result | ConvertTo-Json -Compress

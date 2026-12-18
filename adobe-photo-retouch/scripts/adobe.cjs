@@ -7,7 +7,9 @@ function readArgs(argv){
  const result={sources:[]}
  for(let i=0;i<argv.length;i++){
    let arg=argv[i]
-   if(arg==='--out'||arg==='--xmp'){
+   if(arg==='--parallel'){
+     result.parallel=true
+   }else if(arg==='--out'||arg==='--xmp'){
      const val=argv[++i]
      assert(val&&!val.startsWith('--'),'Missing option value')
      result[arg.slice(2)]=path.resolve(val)
@@ -43,10 +45,15 @@ function readback(folder,stem,packet){
  return checked
 }
 async function photoJob(action,args){
- const report=probe(),{sources,out,xmp}=readArgs(args)
- assert(report.selected&&report.comRegistered,report.probeError||'No matching Photoshop executable or COM registration. See probe.')
- assert(!report.running,'A Photoshop process is already present. Do not use or close the personal session.')
- if(report.comPath&&report.selected.toLowerCase()!==report.comPath.toLowerCase())throw Error('Selected Photoshop and registered COM server differ.')
+ const report=probe(),{sources,out,xmp,parallel}=readArgs(args)
+ const concurrent=!!(parallel||report.running>0)
+ if(!concurrent){
+   assert(report.selected&&report.comRegistered,report.probeError||'No matching Photoshop executable or COM registration. See probe.')
+   if(report.comPath&&report.selected.toLowerCase()!==report.comPath.toLowerCase())throw Error('Selected Photoshop and registered COM server differ.')
+ }else if(action!=='audit'){
+   assert(report.sharp&&report.afterEffectsConsole,report.probeError||'Parallel export needs After Effects and sharp. Personal Photoshop left untouched.')
+   assert(report.afterEffectsRunning===0,'After Effects is in use. Existing sessions left untouched.')
+ }
  assert(action==='test'?sources.length<=1:sources.length>0,'Test accepts one image or the built-in chart. Other modes need source files.')
  if(xmp)assert(file(xmp)&&action!=='audit'&&sources.length&&sources.every(f=>raw.test(f)&&!f.toLowerCase().endsWith('.dng')),'XMP option needs an existing recipe and supported non-DNG RAW files.')
  const originals=new Map(),stems=new Set()
@@ -63,7 +70,8 @@ async function photoJob(action,args){
  fs.mkdirSync(job)
  const input=path.join(job,action==='audit'?'audit':'input')
  fs.mkdirSync(input)
- const env={CODEX_ADOBE_JOB:job,CODEX_PS_EXE:report.selected}
+ const env={CODEX_ADOBE_JOB:job}
+ if(!concurrent)env.CODEX_PS_EXE=report.selected
  const packets=[]
  console.log('Job '+job)
  if(!sources.length)await fixture(path.join(input,'chart.png'))
@@ -80,6 +88,13 @@ async function photoJob(action,args){
    if(packet)packets.push([stem,packet])
  }
  const mode=action.charAt(0).toUpperCase()+action.slice(1)
+ if(concurrent){
+  try{
+   return await require('./Photoshop/parallel.cjs')({action,mode,report,job,input,env,packets})
+  }finally{
+   for(const [f,h] of originals)assert.equal(digest(f),h,'Source changed during processing')
+  }
+ }
  const log=ps(path.join(photo,'job.ps1'),['-Mode',mode],env)
  console.log(log)
  assert(log.includes('Dedicated Photoshop instance closed normally.'),'Check isolated Photoshop close log')

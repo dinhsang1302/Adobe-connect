@@ -51,6 +51,8 @@ async function run(){
     node:state.node,sharp:state.sharp,powershell:state.powershell||null,
     photoshop:state.photoshop||null,com:!!state.comRegistered,photoshopProcesses:state.running,
     cameraRaw:state.cameraRaw||null,rawTest:'not run, requires an authorized RAW sample',
+    afterEffects:state.afterEffects||null,afterEffectsProcesses:state.afterEffectsRunning,
+    parallelTest:'not run',dnglab:!!state.dnglab,
     lightroom:state.lightroom||null,plugin:state.lightroomPlugin,
     imageGen:'Check the active Codex tool list. No generation requested.',errors:[]
   }
@@ -64,7 +66,17 @@ async function run(){
     issue('composite',new Error('Use a Node runtime with sharp. Check the bundled Codex runtime first.'))
   }
   if(!live)report.photoshopTest='offline mode'
-  else if(state.running>0)report.photoshopTest='existing session preserved'
+  else if(state.running>0){
+    report.photoshopTest='existing session preserved'
+    if(state.afterEffectsConsole&&state.afterEffectsRunning===0&&state.sharp){
+      try{
+        const log=node(cli,['test','--parallel','--out',path.join(dir,'Parallel')])
+        fs.writeFileSync(path.join(dir,'parallel.log'),log,{flag:'wx'})
+        assert(log.includes('Verified parallel output '),'Missing parallel output')
+        report.parallelTest='verified After Effects chart, JPEG and local PSD structure'
+      }catch(e){report.parallelTest='failed';issue('After Effects',e)}
+    }else report.parallelTest='After Effects unavailable, busy or sharp missing'
+  }
   else if(!state.sharp||!state.comRegistered||!state.selected||state.running!==0)report.photoshopTest='prerequisites missing'
   else try{
     const log=node(cli,['test','--out',path.join(dir,'Photoshop')])

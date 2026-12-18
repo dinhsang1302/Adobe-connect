@@ -8,7 +8,9 @@ function find(name,list=[]){
  return [...list,...onPath].find(f=>f&&path.isAbsolute(f)&&file(f))||null
 }
 const pwsh=find('pwsh.exe',[process.env.CODEX_PWSH,path.join(deps,'native','powershell','pwsh.exe'),path.join(process.env.ProgramFiles||'','PowerShell','7','pwsh.exe')])
-const dnglab=find('dnglab.exe',[process.env.CODEX_DNGLAB,path.join(os.homedir(),'.local','bin','dnglab.exe')])
+const privateDng=path.join(process.env.CODEX_HOME||path.join(os.homedir(),'.codex'),'tools','adobe-photo-retouch','dnglab-0.8.0','dnglab.exe')
+const bundledDng=file(privateDng)&&digest(privateDng)==='5a0205060b54490e122fa43b4f88f126db81970065035c64e3b86d9e425ebf46'?privateDng:null
+const dnglab=find('dnglab.exe',[process.env.CODEX_DNGLAB,bundledDng,path.join(os.homedir(),'.local','bin','dnglab.exe')])
 const mod=path.join(deps,'node','node_modules')
 if(fs.existsSync(path.join(mod,'sharp','package.json'))){
  process.env.NODE_PATH=[process.env.NODE_PATH,mod].filter(Boolean).join(path.delimiter)

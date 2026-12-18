@@ -1,4 +1,5 @@
 'use strict'
+require('../runtime.cjs')
 const fs=require('node:fs'),path=require('node:path'),assert=require('node:assert/strict'),sharp=require('sharp')
 ;(async()=>{
  const dir=process.argv[2]?path.resolve(process.argv[2]):path.join(__dirname,fs.readdirSync(__dirname).filter(x=>/^Test-\d+$/.test(x)).sort().pop()||'')
@@ -25,5 +26,6 @@ const fs=require('node:fs'),path=require('node:path'),assert=require('node:asser
    acr[key]=Number(match[1])
   }
  }
- console.log(JSON.stringify({width:W,height:H,meanGrayBeforeAfter:means,acr,check:'Compare this result to the Photoshop layer reopen log.'},null,2))
+ const check=process.argv.includes('--parallel')?'Local PSD structure check only. No Photoshop reopen.':'Compare this result to the Photoshop layer reopen log.'
+ console.log(JSON.stringify({width:W,height:H,meanGrayBeforeAfter:means,acr,check},null,2))
 })().catch(e=>{console.error(e.message);process.exitCode=1})

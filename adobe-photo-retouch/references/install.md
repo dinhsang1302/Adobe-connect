@@ -18,12 +18,12 @@ if (!(Test-Path -LiteralPath $node)) { $node = (Get-Command node.exe -ErrorActio
 & $node .\scripts\install.cjs --auto
 ```
 
-Thư mục đích là `$env:CODEX_HOME\skills\adobe-photo-retouch` nếu đã đặt CODEX_HOME, mặc định là `$HOME\.codex\skills\adobe-photo-retouch`. Chạy lại cùng bản sẽ xác minh. Bản 1.0.0 chưa sửa được chuyển sang thư mục sao lưu riêng trước khi cập nhật. Nếu gặp khác biệt, kiểm tra và giữ các thay đổi cục bộ.
+Thư mục đích là `$env:CODEX_HOME\skills\adobe-photo-retouch` nếu đã đặt CODEX_HOME, mặc định là `$HOME\.codex\skills\adobe-photo-retouch`. Chạy lại cùng bản sẽ xác minh. Bản 1.0.0 hoặc 1.1.0 chưa sửa được chuyển sang thư mục sao lưu riêng trước khi cập nhật. Nếu gặp khác biệt, kiểm tra và giữ các thay đổi cục bộ.
 
 ## Đọc kết quả
 
 - Kiểm tra mã thoát, phiên bản và báo cáo JSON. Cả hai chế độ dò ứng dụng và kiểm tra JPG, PSD hai lớp từ mẫu tổng hợp nếu có sharp. Đọc `composite`, `errors` và `results.json` tại đường dẫn `folder`. Kiểm tra công cụ xem ảnh, ImageGen trong phiên Codex hiện tại. Không dùng credit để thử.
-- `--auto` thử Photoshop trên desktop riêng khi đủ điều kiện và Photoshop đang tắt. Nếu đang có phiên cá nhân, giữ nguyên. Phân biệt `photoshopTest` với kiểm tra ghép cục bộ. Camera Raw được dò phiên bản. Chỉ kiểm tra mở RAW khi có ảnh thử đã được cho phép theo [quy trình RAW](photoshop.md).
+- `--auto` thử Photoshop trên desktop riêng khi đủ điều kiện và Photoshop đang tắt. Khi Photoshop đang mở, trình cài giữ phiên đó và thử ảnh mẫu qua After Effects nếu ứng dụng sẵn sàng. Xem `parallelTest`. Phân biệt `photoshopTest` với kiểm tra ghép cục bộ. Camera Raw được dò phiên bản. Chỉ kiểm tra mở RAW khi có ảnh thử đã được cho phép theo [quy trình RAW](photoshop.md).
 - Nếu có Lightroom Classic tương thích, `--auto` cài plugin cá nhân còn thiếu và giữ nguyên plugin hiện có. Chỉ gửi lệnh đọc trạng thái khi Lightroom đang mở và plugin đã liên kết. `linked` chưa xác nhận Lightroom phản hồi. Không mở Lightroom hay ghi catalog khi cài. Xem [hướng dẫn Lightroom](lightroom.md) nếu cần.
 - Xử lý lỗi đường dẫn, thiếu bộ chạy hoặc lỗi quyền bằng công cụ có sẵn được phép. Nếu cần cài thêm phần mềm ngoài gói, đăng nhập, phát sinh phí hoặc thay cấu hình máy, nêu đúng bước cần người dùng quyết định. Chỉ chạy lại phần cần kiểm tra.
 - Báo ngắn gọn tình trạng từng phần. Skill dùng được từ lượt kế tiếp sau khi Codex nhận diện. Nếu chưa thấy, mở phiên mới hoặc khởi động lại Codex. Khi người dùng muốn chỉnh ảnh ngay, có thể đọc SKILL.md từ thư mục vừa cài.
