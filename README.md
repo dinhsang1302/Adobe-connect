@@ -1,8 +1,24 @@
 # Adobe connect
 
+## Cài bằng một câu trong Codex
+
+Sao chép nguyên dòng dưới đây vào Codex trên máy Windows mới.
+
+```text
+Cài cái này https://github.com/dinhsang1302/Adobe-connect
+```
+
+Máy cần có quyền đọc repo riêng tư này. Codex sẽ tìm skill `adobe-photo-retouch`, cài vào tài khoản hiện tại và kiểm tra bằng ảnh mẫu tự tạo. Có thể dùng “cài repo này” hoặc “cài skill này” cùng link. Nếu máy yêu cầu đăng nhập hoặc cấp quyền, thực hiện bước đó trên máy.
+
+**Dành cho Codex khi nhận yêu cầu cài repo này** — Đọc [AGENTS.md](AGENTS.md) và [quy trình cài](adobe-photo-retouch/references/install.md). Tự lấy mã từ repo, chạy `.\Cai-skill.cmd --auto` trên Windows nếu được phép, kiểm tra báo cáo và xử lý các bước còn thiếu. Nếu dùng `skill-installer`, chọn `--repo dinhsang1302/Adobe-connect --ref codex/adobe-connect --path adobe-photo-retouch`, rồi thực hiện bước kiểm tra trong thư mục đã cài. Chỉ dùng một đường cài cho mỗi lượt.
+
+Chế độ tự động cài thêm plugin cá nhân khi tìm thấy Lightroom Classic phù hợp và chưa có plugin. Photoshop chạy thử trên desktop riêng khi không có phiên đang mở. Tác vụ kiểm tra dùng ảnh tổng hợp, giữ nguyên catalog và không gọi AI. Dùng `--offline` nếu chỉ cần cài skill và thử ghép cục bộ.
+
+## Chức năng
+
 Skill `$adobe-photo-retouch` giúp Codex trên Windows tìm Photoshop, Camera Raw và Lightroom Classic, xử lý ảnh RAW, ghép vùng retouch và xuất JPG, PSD nhiều lớp. Bạn có thể giao việc bằng tiếng Việt ngay trong Codex.
 
-## Cài trên máy khác
+## Cài thủ công bằng tệp ZIP
 
 1. Đăng nhập tài khoản GitHub có quyền xem kho này. Vào [bản phát hành mới nhất](https://github.com/dinhsang1302/Adobe-connect/releases/latest) và tải **Adobe-connect-Windows.zip** trong mục **Assets**.
 2. Giải nén toàn bộ, mở thư mục **Adobe-connect** và chạy **Cai-skill.cmd** bằng tài khoản Windows đang dùng Codex.
@@ -33,15 +49,15 @@ Mở thư mục dự án trong Codex, đính kèm ảnh mẫu nếu cần và n�
 | Tạo chi tiết bằng AI | Phiên Codex trên máy đó cần có công cụ ImageGen và quyền sử dụng. Bạn cũng có thể dùng ảnh ghép PNG có sẵn. |
 | Đọc hoặc chỉnh catalog | Lightroom Classic đang mở đúng catalog, plugin đã nạp và lệnh status trả lời. Cài thêm plugin bằng yêu cầu `$adobe-photo-retouch Cài plugin Lightroom Classic trên máy này rồi kiểm tra trạng thái`. |
 
-## Cài thủ công và kiểm tra
+## Kiểm tra bằng dòng lệnh
 
 Trong PowerShell tại thư mục vừa giải nén, nếu đã có Node trên PATH, chạy
 
 ```powershell
-node .\adobe-photo-retouch\scripts\install.cjs
+node .\adobe-photo-retouch\scripts\install.cjs --auto
 ```
 
-Bộ cài kiểm tra SHA-256 của các tệp trong manifest rồi đặt skill ở `%CODEX_HOME%\skills\adobe-photo-retouch` hoặc `%USERPROFILE%\.codex\skills\adobe-photo-retouch`. Chạy lại cùng bản sẽ xác minh các tệp. Khi gặp phiên bản khác, bộ cài dừng để giữ nguyên các chỉnh sửa trên máy. Không cần quyền quản trị cho thư mục cá nhân.
+Bộ cài kiểm tra SHA-256 của các tệp trong manifest rồi đặt skill ở `%CODEX_HOME%\skills\adobe-photo-retouch` hoặc `%USERPROFILE%\.codex\skills\adobe-photo-retouch`. Chạy lại cùng bản sẽ xác minh các tệp. Chế độ `--auto` và `--offline` sao lưu bản 1.0.0 nguyên vẹn trước khi nâng cấp. Nếu phát hiện tệp đã sửa, bộ cài dừng và giữ bản trên máy. Không cần quyền quản trị cho thư mục cá nhân.
 
 Gói chỉ chứa mã và tài liệu hướng dẫn. Từng máy dùng tài khoản, giấy phép và công cụ của máy đó. Kiểm tra kết quả `probe` trước khi làm việc. Muốn xác nhận từng tính năng, chạy thử với bản sao và kiểm tra ảnh xuất.
 

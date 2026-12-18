@@ -1,9 +1,13 @@
 ---
 name: adobe-photo-retouch
-description: Chỉnh ảnh cục bộ trên Windows bằng Photoshop, Camera Raw và Lightroom Classic. Dùng khi cần chỉnh RAW/ARW hàng loạt, ghép chi tiết ImageGen bằng mask, retouch tóc, da, cổ áo, sửa viền, xuất JPG hoặc PSD nhiều lớp, hay kiểm tra kết nối Adobe và khả năng chạy nền.
+description: Cài, cập nhật và kiểm tra Adobe connect trên Windows khi người dùng gửi link dinhsang1302/Adobe-connect kèm “cài cái này”, “cài repo này” hoặc “cài skill này”. Chỉnh RAW/ARW hàng loạt bằng Photoshop, Camera Raw, Lightroom Classic, ghép chi tiết ImageGen bằng mask, retouch tóc, da, cổ áo, sửa viền, xuất JPG hoặc PSD nhiều lớp và kiểm tra chạy nền.
 ---
 
 # Adobe Photo Retouch
+
+## Khi người dùng yêu cầu cài Adobe connect
+
+Khi người dùng gửi [repo Adobe connect](https://github.com/dinhsang1302/Adobe-connect) kèm “cài cái này” hoặc yêu cầu tương đương, làm theo [quy trình cài đặt](references/install.md) rồi kiểm tra kết quả. Nếu vừa cài qua trình cài skill của Codex, hoàn tất bước kiểm tra tự động từ bản đã cài. Không lặp lại quy trình cài đặt trong các lượt chỉnh ảnh thông thường.
 
 Dùng công cụ tại đường dẫn tuyệt đối của skill. Trong các ví dụ, đặt `$cli` bằng đường dẫn đầy đủ đến [scripts/adobe.cjs](scripts/adobe.cjs). Giữ thư mục làm việc tại dự án ảnh, không ghi đầu vào, log hay kết quả vào thư mục skill.
 

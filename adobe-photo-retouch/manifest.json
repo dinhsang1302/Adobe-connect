@@ -1,9 +1,10 @@
 {
   "name": "adobe-photo-retouch",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "files": {
-    "SKILL.md": "1a660a0cf907238671a4f688d0341c589167d1e730d29294f505a6db4b5f777a",
+    "SKILL.md": "a412c1e607b3b99a7a2e55518768d1feb0b60c5ab02384a6f8a27282e0245dd6",
     "agents/openai.yaml": "03e0b55261b1dc099dfbe276f9e5d16c47b74efc16bf8b017dd061738a416978",
+    "references/install.md": "8634947c407725f59cacfda25f5a1d49cadfa1da2a96409740b549a5f173e98c",
     "references/lightroom.md": "b1b6476b2f3f0c30140b96cbb1bce18303a95cb93e82b3315c5e55a293535b21",
     "references/photoshop.md": "198a3f4c86d4d1793e20a21e6cf2d8309ee316097d8fad53453a407e6429b8a2",
     "references/retouch.md": "b6834d9731d412be6a5a4d5539903516b00cca3817bbcd880179e68902c930ad",
@@ -30,7 +31,8 @@
     "scripts/Photoshop/verify.cjs": "77532ffb718fc6760686e0acff6b046bca23948231d003ac00f0f2c4424a65e7",
     "scripts/adobe.cjs": "5cf7eb38b7df27121647eb92506e400095682077c08965870e817e43fe2fbbeb",
     "scripts/detect.ps1": "d7de2137ee895f38657a0700a053085de55dfebc6204ec3354c58716694f2862",
-    "scripts/install.cjs": "3275503a1b1f973dcd46e28d7053783d0e0a407e656052c8bd4435639ec59ae6",
+    "scripts/install.cjs": "545fe5793878e7e046cee2f90792e236581275cf2f5db75e03ca21177e8cd595",
+    "scripts/onboard.cjs": "b5b7a39b8d788e409a6aa72c150e08fa45791c7663652cec7e5792bf9d43e7c3",
     "scripts/runtime.cjs": "a5d9a73d7e1dd87752992c8ba29052532d1feece2a9b08a69045b038fb7424fb"
   }
 }

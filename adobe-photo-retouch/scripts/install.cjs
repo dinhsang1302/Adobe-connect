@@ -5,6 +5,7 @@ const src=path.resolve(__dirname,'..')
 const home=process.env.CODEX_HOME||path.join(os.homedir(),'.codex')
 const target=path.join(home,'skills',name)
 const hash=f=>crypto.createHash('sha256').update(fs.readFileSync(f)).digest('hex')
+const previousRelease='831594ddc0eb568f24cc5040b1f939907720f6b2ea831f81de1810a164053850'
 function members(dir){
  const info=JSON.parse(fs.readFileSync(path.join(dir,'manifest.json'),'utf8'))
  if(info.name!==name||!info.files['SKILL.md']||!info.files['scripts/adobe.cjs']||!info.files['agents/openai.yaml'])throw Error('Unexpected manifest')
@@ -19,30 +20,87 @@ function members(dir){
  }
  return [...Object.keys(info.files),'manifest.json']
 }
+function copyVerified(dir,names){
+ for(const rel of names){
+   const out=path.join(dir,rel)
+   fs.mkdirSync(path.dirname(out),{recursive:true})
+   fs.copyFileSync(path.join(src,rel),out,fs.constants.COPYFILE_EXCL)
+ }
+ members(dir)
+}
+function checkDirectory(dir,parent){
+ const stat=fs.lstatSync(dir)
+ if(!stat.isDirectory()||stat.isSymbolicLink()||path.dirname(fs.realpathSync.native(dir))!==fs.realpathSync.native(parent)){
+   throw Error('Unexpected install location '+dir)
+ }
+}
+function upgrade(names){
+ // Update only an unmodified 1.0.0 distribution. Keep it outside skill discovery.
+ const old=members(target)
+ function scan(dir){
+   for(const entry of fs.readdirSync(dir,{withFileTypes:true})){
+     const f=path.join(dir,entry.name),rel=path.relative(target,f).split(path.sep).join('/')
+     if(entry.isDirectory()&&!entry.isSymbolicLink()&&old.some(x=>x.startsWith(rel+'/')))scan(f)
+     else if(!entry.isFile()||!old.includes(rel))throw Error('Preserved local customization '+rel)
+   }
+ }
+ scan(target)
+ const pending=fs.mkdtempSync(path.join(home,'adobe-pending-'))
+ copyVerified(pending,names)
+ const backupDir=fs.mkdtempSync(path.join(home,'adobe-backup-1.0.0-'))
+ const saved=path.join(backupDir,name)
+ checkDirectory(backupDir,home)
+ checkDirectory(pending,home)
+ checkDirectory(path.dirname(target),home)
+ checkDirectory(target,path.dirname(target))
+ if(hash(path.join(target,'manifest.json'))!==previousRelease)throw Error('Installation changed during upgrade')
+ members(target)
+ scan(target)
+ fs.renameSync(target,saved)
+ try{fs.renameSync(pending,target)}catch(err){
+   if(!fs.existsSync(target))fs.renameSync(saved,target)
+   throw err
+ }
+ console.log('Upgraded verified 1.0.0. Backup: '+saved)
+}
 function install(){
  if(process.platform!=='win32'||Number(process.versions.node.split('.')[0])<18)throw Error('Requires Windows and Node 18+')
  if(!path.isAbsolute(home))throw Error('Use an absolute CODEX_HOME')
- if(process.argv.slice(2).some(arg=>arg!=='--with-lightroom'))throw Error('Expected optional --with-lightroom')
+ const args=process.argv.slice(2),mode=args[0]||''
+ if(args.length>1||!['','--with-lightroom','--offline','--auto'].includes(mode))throw Error('Expected --auto, --offline or --with-lightroom')
+ const unattended=mode==='--auto'||mode==='--offline'
  const names=members(src)
  const manifest=path.join(target,'manifest.json')
+ fs.mkdirSync(path.dirname(target),{recursive:true})
+ checkDirectory(path.dirname(target),home)
  if(fs.existsSync(target)){
-   if(fs.lstatSync(target).isSymbolicLink()||!fs.existsSync(manifest)||hash(manifest)!==hash(path.join(src,'manifest.json')))throw Error('Existing skill differs. No files were replaced. '+target)
+   checkDirectory(target,path.dirname(target))
+   if(!fs.existsSync(manifest)||fs.lstatSync(manifest).isSymbolicLink())throw Error('Unknown skill installation. No files were replaced. '+target)
+   if(hash(manifest)!==hash(path.join(src,'manifest.json'))){
+     if(unattended&&hash(manifest)===previousRelease)upgrade(names)
+     else throw Error('Existing skill differs. No files were replaced. '+target)
+   }
    members(target)
    console.log('Verified current installation.')
  }else{
-   fs.mkdirSync(path.dirname(target),{recursive:true})
-   fs.mkdirSync(target)
-   for(const rel of names){
-     const out=path.join(target,rel)
-     fs.mkdirSync(path.dirname(out),{recursive:true})
-     fs.copyFileSync(path.join(src,rel),out,fs.constants.COPYFILE_EXCL)
-   }
+   const staged=fs.mkdtempSync(path.join(home,'adobe-pending-'))
+   copyVerified(staged,names)
+   checkDirectory(staged,home)
+   checkDirectory(path.dirname(target),home)
+   if(fs.existsSync(target))throw Error('Another installation was detected.')
+   fs.renameSync(staged,target)
    members(target)
    console.log('Installed and verified '+names.length+' skill files.')
  }
  console.log(target)
+ if(unattended){
+   const p=cp.spawnSync(process.execPath,[path.join(target,'scripts','onboard.cjs'),mode],{windowsHide:true,stdio:'inherit'})
+   if(p.error)throw p.error
+   if(p.status!==0)throw Error('Skill installed. Check the diagnostics above.')
+   return
+ }
  const run=(action)=>{const p=cp.spawnSync(process.execPath,[path.join(target,'scripts','adobe.cjs'),action],{windowsHide:true,stdio:'inherit'});if(p.error||p.status!==0)throw Error(action+' failed. The skill files are installed.')}
- if(process.argv.includes('--with-lightroom'))run('setup-lightroom')
+ if(mode==='--with-lightroom')run('setup-lightroom')
  run('probe')
  console.log('Open a new Codex session and use $adobe-photo-retouch. If it is missing, restart Codex.')
 }

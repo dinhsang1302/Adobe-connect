@@ -1,18 +1,25 @@
 @echo off
 setlocal
+set "MODE="
+if /I "%~1"=="--auto" set "MODE=--auto"
+if /I "%~1"=="--offline" set "MODE=--offline"
+if not "%~1"=="" if not defined MODE exit /b 2
+if not "%~2"=="" exit /b 2
 set "SKILLDIR=%~dp0adobe-photo-retouch"
 set "CODEXNODE=%USERPROFILE%\.cache\codex-runtimes\codex-primary-runtime\dependencies\node\bin\node.exe"
 if not exist "%CODEXNODE%" set "CODEXNODE=%ProgramFiles%\nodejs\node.exe"
+if not exist "%CODEXNODE%" for %%N in (node.exe) do if not "%%~$PATH:N"=="" set "CODEXNODE=%%~$PATH:N"
 if not exist "%CODEXNODE%" (
-  echo Khong thay Node.js. Mo thu muc nay trong Codex va nhap: Cai skill Adobe connect tu thu muc nay.
-  pause
+  echo Khong thay Node.js. Can Node.js 18+ hoac bo chay kem Codex.
+  if not defined MODE pause
   exit /b 1
 )
 if not exist "%SKILLDIR%\scripts\install.cjs" (
   echo Hay giai nen toan bo goi truoc khi chay.
-  pause
+  if not defined MODE pause
   exit /b 1
 )
+if defined MODE goto auto
 "%CODEXNODE%" "%SKILLDIR%\scripts\install.cjs"
 if errorlevel 1 goto error
 if exist "%APPDATA%\Adobe\Lightroom\Modules\CodexLightroom.lrplugin" goto done
@@ -32,3 +39,6 @@ exit /b 0
 echo Xem thong bao o tren. Khong ghi de ban cai dat khac.
 pause
 exit /b 1
+:auto
+"%CODEXNODE%" "%SKILLDIR%\scripts\install.cjs" %MODE%
+exit /b %ERRORLEVEL%
